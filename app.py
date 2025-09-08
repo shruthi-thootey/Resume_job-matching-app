@@ -33,24 +33,29 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        body {
-            background-color: #f9f9f9;
+        /* Background Gradient */
+        .stApp {
+            background: linear-gradient(135deg, #e3f2fd, #ffffff, #fce4ec);
+            background-attachment: fixed;
         }
         .main-title {
             font-size:36px !important;
             color:#2E86C1;
             text-align:center;
             font-weight:bold;
+            margin-bottom: 20px;
         }
         .sub-header {
             color:#117864;
             font-size:20px !important;
             margin-top:20px;
         }
-        .result-table {
-            border-radius: 10px;
-            border: 2px solid #D6DBDF;
-            padding: 10px;
+        .result-card {
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
         }
     </style>
     """,
@@ -64,11 +69,15 @@ st.markdown("<h1 class='main-title'>📄 Resume – Job Description Matching App
 st.write("Upload a Job Description and multiple Resumes (PDF/TXT) to see how well they match.")
 
 # -------------------------
-# Upload Job Description
+# Sidebar for Uploads
 # -------------------------
-st.markdown("<p class='sub-header'>📌 Upload Job Description</p>", unsafe_allow_html=True)
-jd_file = st.file_uploader("Upload Job Description (PDF/TXT)", type=["pdf", "txt"])
+st.sidebar.header("📂 Upload Files")
+jd_file = st.sidebar.file_uploader("Upload Job Description (PDF/TXT)", type=["pdf", "txt"])
+resumes = st.sidebar.file_uploader("Upload Resumes (PDF/TXT)", type=["pdf", "txt"], accept_multiple_files=True)
 
+# -------------------------
+# Extract Job Description
+# -------------------------
 job_desc = ""
 if jd_file is not None:
     if jd_file.type == "application/pdf":
@@ -79,13 +88,9 @@ if jd_file is not None:
     with st.expander("📖 Extracted Job Description"):
         st.write(job_desc if len(job_desc) < 1500 else job_desc[:1500] + " ...")
 
-
 # -------------------------
-# Upload Resumes
+# Extract Resumes
 # -------------------------
-st.markdown("<p class='sub-header'>📌 Upload Resumes</p>", unsafe_allow_html=True)
-resumes = st.file_uploader("Upload Resumes (PDF/TXT)", type=["pdf", "txt"], accept_multiple_files=True)
-
 resume_texts = []
 resume_names = []
 
@@ -99,7 +104,7 @@ if resumes:
         resume_names.append(file.name)
 
 # -------------------------
-# Matching Logic + Conditions
+# Matching Logic + Display
 # -------------------------
 if job_desc and resume_texts:
     vectorizer = TfidfVectorizer(stop_words="english")
@@ -128,13 +133,31 @@ if job_desc and resume_texts:
     results["Status"] = results["Match Score (%)"].apply(classify)
     results = results.sort_values("Match Score (%)", ascending=False)
 
+    # -------------------------
     # Display Results
+    # -------------------------
     st.markdown("<p class='sub-header'>📊 Results</p>", unsafe_allow_html=True)
-    st.dataframe(results, use_container_width=True)
+
+    for i, row in results.iterrows():
+        st.markdown(
+            f"""
+            <div class='result-card'>
+                <h4>{row['Resume']}</h4>
+                <p><b>Match Score:</b> {row['Match Score (%)']}%</p>
+                <p><b>Status:</b> {row['Status']}</p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+        st.progress(int(row["Match Score (%)"]))
 
     # Highlight best resume
     best_resume = results.iloc[0]
     st.success(f"🏆 Best Match: *{best_resume['Resume']}* with a score of *{best_resume['Match Score (%)']}%*")
+
+    # Bar chart comparison
+    st.markdown("### 📈 Resume Match Comparison")
+    st.bar_chart(results.set_index("Resume")["Match Score (%)"])
 
     # Download option
     st.download_button(
