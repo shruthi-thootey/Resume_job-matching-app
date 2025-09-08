@@ -1,8 +1,13 @@
 import streamlit as st
 import PyPDF2
 import pandas as pd
+import joblib 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+
+vectorizer = joblib.load("resume_vectorizer.pkl")
+
+model= joblib.load("svm_model.pkl")
 
 # -------------------------
 # Helper: Extract text from PDF
