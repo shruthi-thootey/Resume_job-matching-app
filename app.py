@@ -38,29 +38,45 @@ st.markdown(
             background: linear-gradient(135deg, #e3f2fd, #ffffff, #fce4ec);
             background-attachment: fixed;
         }
+
+        /* Main Title */
         .main-title {
             font-size:36px !important;
-            color:#2E86C1;
+            color:#1A5276 !important;   /* Darker blue */
             text-align:center;
             font-weight:bold;
             margin-bottom: 20px;
+            text-shadow: 1px 1px 2px #ffffff;
         }
+
+        /* Sub-headers */
         .sub-header {
-            color:#117864;
+            color:#145A32 !important;   /* Dark green */
             font-size:20px !important;
             margin-top:20px;
+            font-weight:bold;
+            text-shadow: 0.5px 0.5px 1px #ffffff;
         }
+
+        /* Normal text */
+        .stMarkdown, .stText, p {
+            color: #2C3E50 !important;  /* Dark grey for readability */
+        }
+
+        /* Cards */
         .result-card {
-            background: rgba(255,255,255,0.9);
+            background: rgba(255,255,255,0.95);
             border-radius: 15px;
             padding: 15px;
             margin: 10px 0;
             box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+            color: #2C3E50 !important;
         }
     </style>
     """,
     unsafe_allow_html=True
 )
+
 
 # -------------------------
 # Title
